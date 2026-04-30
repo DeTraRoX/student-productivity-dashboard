@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Productivity Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+
+<body>
+<div class="app-root">
+
+  <!-- login / signup -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card glass">
+      <h1>Student Productivity Dashboard</h1>
+      <p class="auth-subtitle">Stay organized, focused and on track.</p>
+
+      <div class="tab-toggle">
+        <button id="login-tab" class="tab active">Login</button>
+        <button id="signup-tab" class="tab">Sign up</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div class="field">
+          <label for="auth-username">Username</label>
+          <input id="auth-username" type="text" required />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" type="password" required />
+        </div>
+        <p id="auth-error" class="auth-error"></p>
+        <button type="submit" class="primary-btn" id="auth-submit">Login</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- main app — hidden until logged in -->
+  <section id="dashboard" class="dashboard hidden">
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <h2>Welcome, <span id="user-display"></span></h2>
+        <p id="today-label"></p>
+      </div>
+      <div class="topbar-right">
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme">🌙</button>
+        <button id="logout-btn" class="secondary-btn">Logout</button>
+      </div>
+    </header>
+
+    <main class="grid">
+
+      <!-- tasks -->
+      <section class="card" id="tasks-card">
+        <div class="card-header">
+          <h3>To‑Do List</h3>
+          <span id="task-count" class="badge">0 tasks</span>
+        </div>
+
+        <form id="task-form" class="inline-form">
+          <input id="task-title" type="text" placeholder="Add a new task..." required />
+          <select id="task-priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+          <button type="submit" class="primary-btn">Add</button>
+        </form>
+
+        <div class="progress-wrapper">
+          <div class="progress-label">
+            <span>Progress</span>
+            <span id="task-progress-label">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div id="task-progress" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <ul id="task-list" class="task-list"></ul>
+      </section>
+
+      <!-- pomodoro + weekly goals lumped together -->
+      <section class="card" id="pomodoro-card">
+        <div class="card-header">
+          <h3>Pomodoro Timer</h3>
+        </div>
+
+        <div class="pomodoro-timer">
+          <div id="pomodoro-display" class="pomodoro-display">25:00</div>
+
+          <div class="pomodoro-controls">
+            <button id="pomodoro-start" class="primary-btn">Start</button>
+            <button id="pomodoro-pause" class="secondary-btn">Pause</button>
+            <button id="pomodoro-reset" class="ghost-btn">Reset</button>
+          </div>
+
+          <div class="pomodoro-settings">
+            <label>
+              Focus (min)
+              <input id="focus-duration" type="number" value="25" min="1" />
+            </label>
+            <label>
+              Break (min)
+              <input id="break-duration" type="number" value="5" min="1" />
+            </label>
+          </div>
+
+          <p id="pomodoro-status" class="pomodoro-status">Focus session not started.</p>
+        </div>
+
+        <hr />
+
+        <div class="weekly-goals">
+          <div class="card-header small">
+            <h3>Weekly Goals</h3>
+          </div>
+          <form id="goal-form" class="inline-form small">
+            <input id="goal-title" type="text" placeholder="Add a weekly goal..." required />
+            <button type="submit" class="secondary-btn">Add</button>
+          </form>
+          <ul id="goal-list" class="goal-list"></ul>
+        </div>
+      </section>
+
+      <!-- notes -->
+      <section class="card" id="notes-card">
+        <div class="card-header">
+          <h3>Notes</h3>
+        </div>
+
+        <form id="note-form" class="note-form">
+          <input id="note-title" type="text" placeholder="Note title" required />
+          <textarea id="note-body" rows="4" placeholder="Write your note here..." required></textarea>
+          <button type="submit" class="primary-btn">Save Note</button>
+        </form>
+
+        <ul id="note-list" class="note-list"></ul>
+      </section>
+
+      <!-- attendance tracker -->
+      <section class="card" id="attendance-card">
+        <div class="card-header">
+          <h3>Attendance</h3>
+          <span id="attendance-month-label" class="badge">This month</span>
+        </div>
+
+        <div class="attendance-controls">
+          <label for="attendance-date">Date</label>
+          <input id="attendance-date" type="date" />
+        </div>
+
+        <div class="attendance-stats">
+          <div class="attendance-stat">
+            <span class="attendance-stat-label">Present</span>
+            <strong id="attendance-present-count">0</strong>
+          </div>
+          <div class="attendance-stat">
+            <span class="attendance-stat-label">Absent</span>
+            <strong id="attendance-absent-count">0</strong>
+          </div>
+          <div class="attendance-stat">
+            <span class="attendance-stat-label">Monthly %</span>
+            <strong id="attendance-percentage">0%</strong>
+          </div>
+        </div>
+
+        <p id="attendance-target-message" class="attendance-target-message">
+          Mark attendance to see 75% requirement.
+        </p>
+
+        <div class="attendance-table-wrap">
+          <table class="attendance-table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Time</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Mark</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- AI assistant panel -->
+      <section class="card" id="ai-card">
+        <div class="card-header">
+          <h3>AI Study Assistant</h3>
+          <span id="ai-source-badge" class="badge">Ready</span>
+        </div>
+
+        <p class="ai-hint">
+          Uses your notes to summarize, build a study plan, and suggest smarter study actions.
+        </p>
+
+        <div class="ai-controls">
+          <label for="ai-plan-days">Plan days</label>
+          <input id="ai-plan-days" type="number" min="1" max="30" value="7" />
+          <label for="ai-exam-date">Exam date</label>
+          <input id="ai-exam-date" type="date" />
+        </div>
+
+        <div class="ai-pdf-controls">
+          <label for="ai-pdf-file">Notes PDF</label>
+          <input id="ai-pdf-file" type="file" accept="application/pdf" />
+          <button id="ai-upload-pdf-btn" class="secondary-btn" type="button">Upload PDF Notes</button>
+          <span id="ai-pdf-status" class="ai-pdf-status">No PDF uploaded</span>
+        </div>
+
+        <div class="ai-actions">
+          <button id="ai-summarize-btn" class="secondary-btn">Summarize Notes</button>
+          <button id="ai-plan-btn" class="primary-btn">Create Study Plan</button>
+          <button id="ai-subject-plan-btn" class="secondary-btn">Subject-wise Plan</button>
+          <button id="ai-exam-plan-btn" class="secondary-btn">Exam Countdown Plan</button>
+          <button id="ai-suggest-btn" class="ghost-btn">Smart Suggestions</button>
+          <button id="ai-add-tasks-btn" class="primary-btn">Add Plan To To-Do</button>
+        </div>
+
+        <pre id="ai-output" class="ai-output"> output will appear here.</pre>
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <p>Student Productivity Dashboard · All data stored locally in your browser.</p>
+    </footer>
+
+  </section>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
